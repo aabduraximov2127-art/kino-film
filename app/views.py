@@ -8,6 +8,7 @@ from unidecode import unidecode
 from . import models
 from django.views.generic import CreateView,UpdateView,DeleteView
 from . import forms
+from .forms import RegisterForm,LoginForm
 
 User=get_user_model()
 # Create your views here.
@@ -45,4 +46,47 @@ class UserCreate(CreateView):
     template_name='user_create.html'
     form_class=forms.UserForm
     success_url=reverse_lazy('user_list')
+    
+
+def register_view(request):
+
+    if request.method == "POST":
+
+        form = RegisterForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect("login")
+
+    else:
+        form = RegisterForm()
+
+    return render(request,"register.html",{"form": form})
+
+def login_view(request):
+
+    if request.method == "POST":
+
+        form = LoginForm(request,data=request.POST)
+
+        if form.is_valid():
+
+            user = form.get_user()
+
+            login(request,user)
+
+            return redirect("post_list")
+
+    else:
+        form = LoginForm()
+
+    return render(request,"login.html",{"form": form})
+
+
+def logout_view(request):
+    logout(request)
+    return redirect("home")
 
